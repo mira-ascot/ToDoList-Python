@@ -1,55 +1,43 @@
+from task import Task
 class ToDoList:
-    number_of_tasks = 0
-    tasks = []
+    def __init__(self):
+        self.tasks=[]
 
-    def __init__(self, title, done=False):
-        self.title = title
-        self.done = done
-        ToDoList.add_task(self)
+    def add_task(self, title):
+        task = Task(title)
+        self.tasks.append(task)
 
-    @classmethod
-    def add_task(cls, task_obj):
-        cls.tasks.append([cls.number_of_tasks+1,task_obj.title,task_obj.done])
-        cls.increment_tasks()
+    def print_tasks(self):
+        if len(self.tasks)==0:
+            print("No tasks yet")
+        else:
+            for task in self.tasks:
+                print(task)
 
-    @classmethod
-    def increment_tasks(cls):
-        cls.number_of_tasks += 1
-
-    @classmethod
-    def decrement_tasks(cls):
-        cls.number_of_tasks -= 1 
-
-    @classmethod
-    def print_tasks(cls):
-        for task in cls.tasks:
-            print(f"{task[0]}.{task[1]}, Done:{task[2]}")
-
-    @classmethod
-    def mark_as_done(cls,id):
-        for task in cls.tasks:
-            if(task[0]==id):
-                task[2]=True
-                break
+    def find_task_by_id(self,id):
+        for task in self.tasks:
+            if(task.id==id):
+                return task
+        else:
+            return None
+    def mark_as_done(self,id):
+        task =self.find_task_by_id(id)
+        if task is not None:
+            task.mark_as_done()
         else:
             print("ID is not found")
-    @classmethod
-    def delete_task(cls,id):
-        previous_length = len(cls.tasks)
-        for i, task in enumerate(cls.tasks):
-            if(task[0]==id):
-                cls.tasks.pop(i)
-                for j in range(i,len(cls.tasks)):
-                    cls.tasks[j][0]-=1
-                cls.decrement_tasks()
-                break
-        current_length = len(cls.tasks)
-        if(current_length==previous_length):
+
+    def delete_task(self,id):
+        task =self.find_task_by_id(id)
+        if task is not None:
+            self.tasks.remove(task)
+        else:
             print("ID is not found")
 
 def show_menu():
     print(f"1.Add Task\n2.View Tasks\n3.Mark task as done\n4.Delete task\n5.Save & Exit\n Please choose one of the previous options\n")
 
+todo = ToDoList()
 choice=0
 while(choice!=5):
     show_menu()
@@ -60,14 +48,26 @@ while(choice!=5):
         continue
     if choice == 1:
         title= input(f"Please enter the title\n")
-        task = ToDoList(title)
+        if(title.strip()==""):
+            print("Please enter a valid title")
+            continue
+        todo.add_task(title)
     elif choice == 2:
-        ToDoList.print_tasks()
+        todo.print_tasks()
     elif choice ==3:
-        id = int(input(f"Please enter the task's id\n"))
-        ToDoList.mark_as_done(id)
+        try:
+            id = int(input(f"Please enter the task's id\n"))
+            todo.mark_as_done(id)
+        except ValueError:
+            print("Please enter a valid ID number")
     elif choice ==4:
-        id = int(input(f"Please enter the task's id\n"))
-        ToDoList.delete_task(id)
-    else:
+        try:
+            id = int(input(f"Please enter the task's id\n"))
+            todo.delete_task(id)
+        except ValueError:
+            print("Please enter a valid ID number")
+    elif choice == 5:
         break
+    else:
+        print("Please enter a number between 1 and 5")
+
